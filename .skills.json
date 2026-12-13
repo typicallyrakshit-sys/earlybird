@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "skills": {
+    "alirezarezvani-senior-frontend": {
+      "version": "1.0.6",
+      "installedAt": "2026-12-13T05:28:01.589Z",
+      "platform": "continue"
+    },
+    "code-review": {
+      "version": "1.1.0",
+      "installedAt": "2026-12-13T05:28:12.371Z",
+      "platform": "continue",
+      "contentHash": "47c35055fb9a554a3e2239a7d30511466c8ceb23794f5f35d82fc6963595f371"
+    },
+    "security-review": {
+      "version": "2.1.1",
+      "installedAt": "2026-12-13T05:28:29.015Z",
+      "platform": "continue"
+    }
+  }
+}

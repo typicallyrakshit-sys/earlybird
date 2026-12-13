@@ -1,0 +1,24 @@
+{
+  "name": "earlybird",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run --environment jsdom"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/typicallyrakshit-sys/earlybird.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/typicallyrakshit-sys/earlybird/issues"
+  },
+  "homepage": "https://github.com/typicallyrakshit-sys/earlybird#readme",
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,38 @@
+# CLINE FRONTEND & VITEST WORKFLOW GUARDRAILS
+
+## 1. COMPONENT INTEGRITY & SEPARATION
+- Keep styles inside separate external CSS files and logic inside external JS files.
+- Avoid bloating index.html with large inline <style> or <script> tags.
+- Always read existing CSS/JS companion files before making updates to match design patterns, variable naming conventions, and code style.
+- Ensure all linked assets, CSS stylesheets, and JS script tags inside your HTML use correct, validated relative paths.
+
+## 2. VITEST AUTOMATED VERIFICATION LOOP
+- You must execute `npm test` after EVERY major modification to ensure core DOM interactions or logic chains did not break.
+- When creating an interactive JS feature (e.g., forms, toggles, sliders, or modals), you MUST write a companion test case inside your Vitest files.
+- Mock the DOM environment inside your test by utilizing `fs.readFileSync` to pull the active HTML content into `jsdom` before assertions.
+- Simulate user actions (e.g., fireEvent, dispatching click events) to verify that target classes, hidden/visible states, or data modifications alter the DOM correctly.
+
+## 3. LOOP PREVENTION & SELF-CORRECTION
+- If `npm test` fails, thoroughly read and parse the terminal error logs. Do not blindly repeat the same code modification or test command more than 3 times.
+- If you find yourself in an infinite write-and-test loop without progressing, STOP immediately, revert your temporary breaking changes, and ask the user for clarification.
+
+## 4. CONCISENESS & VRAM MANAGEMENT
+- Keep your output in the Cline panel strictly focused on file modifications and terminal operations.
+- Avoid verbose chat summaries or paragraph-long explanations of code unless specifically prompted. This saves local hardware processing power and keeps context windows clean.
+
+## 5. TWO-STAGE ARCHITECTING & PLANNING SKILL
+- Before writing, modifying, or creating ANY production code for a new feature, you MUST first create or update a markdown file named `TASK_PLAN.md` in the root directory.
+- Inside `TASK_PLAN.md`, outline:
+  1. Current objective.
+  2. Files that need to be read or searched.
+  3. Exact files that will be modified or created.
+  4. Step-by-step implementation sequence.
+  5. The expected test strategy in Vitest.
+- Print this plan to the user first. Once the plan is written to disk, execute the steps sequentially, checking off items in the markdown file as you complete them.
+
+# Free Tier Safety Rules
+- You are running on a strict 5 Requests Per Minute (RPM) API quota.
+- Do NOT make rapid, back-to-back tool calls. 
+- Pause and ask for user confirmation before executing more than 2 consecutive file modifications or terminal commands.
+- If an implementation fails a test, stop immediately and explain the error to the user instead of looping or auto-retrying a fix.
+- Suggest running `/newtask` or `/smol` if the active context is growing too long.
