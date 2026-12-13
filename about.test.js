@@ -2,8 +2,9 @@ import { describe, expect, test, beforeEach, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-const aboutHtml = fs.readFileSync(path.resolve(__dirname, './about.html'), 'utf8');
-const aboutJs = fs.readFileSync(path.resolve(__dirname, './about.js'), 'utf8');
+const aboutHtml = fs.readFileSync(path.resolve(__dirname, './registration/html/about.html'), 'utf8');
+const aboutJs = fs.readFileSync(path.resolve(__dirname, './registration/js/about.js'), 'utf8');
+const rootAboutRedirectHtml = fs.readFileSync(path.resolve(__dirname, './about.html'), 'utf8');
 const indexHtml = fs.readFileSync(path.resolve(__dirname, './index.html'), 'utf8');
 const teamHtml = fs.readFileSync(path.resolve(__dirname, './registration/html/team.html'), 'utf8');
 
@@ -32,11 +33,15 @@ describe('NYDC 2026 Dedicated About Page', () => {
     expect(document.querySelector('footer#footer')).not.toBeNull();
 
     const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.getAttribute('href'));
-    expect(links).toContain('NYDC-Final-main/css/styles.css');
-    expect(links).toContain('about.css');
+    expect(links).toContain('../../NYDC-Final-main/css/styles.css');
+    expect(links).toContain('../css/about.css');
 
-    const script = document.querySelector('script[src="about.js"]');
+    const script = document.querySelector('script[src="../js/about.js"]');
     expect(script).not.toBeNull();
+
+    const imgs = Array.from(document.querySelectorAll('img')).map((img) => img.getAttribute('src'));
+    expect(imgs).toContain('../../NYDC-Final-main/images/nydc-logo.png');
+    expect(imgs).toContain('../../NYDC-Final-main/images/viksit.jpeg');
   });
 
   test('marks About link as active and includes required site navigation routes', () => {
@@ -46,10 +51,10 @@ describe('NYDC 2026 Dedicated About Page', () => {
     expect(activeLink.getAttribute('aria-current')).toBe('page');
 
     const navHrefs = Array.from(document.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
-    expect(navHrefs).toContain('index.html');
-    expect(navHrefs).toContain('registration/html/agenda.html');
-    expect(navHrefs).toContain('registration/html/team.html');
-    expect(navHrefs).toContain('registration/registration.html');
+    expect(navHrefs).toContain('../../index.html');
+    expect(navHrefs).toContain('agenda.html');
+    expect(navHrefs).toContain('team.html');
+    expect(navHrefs).toContain('../registration.html');
   });
 
   test('toggles mobile navigation drawer on hamburger button click', () => {
@@ -119,8 +124,9 @@ describe('NYDC 2026 Dedicated About Page', () => {
     expect(cta.textContent).toContain('Registrations Closed');
   });
 
-  test('updates main index and team navigation links to dedicated about page', () => {
-    expect(indexHtml).toContain('href="about.html"');
-    expect(teamHtml).toContain('href="../../about.html"');
+  test('updates main index, team navigation, and root redirect to registration/html/about.html', () => {
+    expect(indexHtml).toContain('href="registration/html/about.html"');
+    expect(teamHtml).toContain('href="about.html"');
+    expect(rootAboutRedirectHtml).toContain('url=registration/html/about.html');
   });
 });
