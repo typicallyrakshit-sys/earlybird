@@ -14,11 +14,14 @@
   <div class="border-frame"></div>
   <div class="grainy-border-left"></div>
   <div class="grainy-border-right"></div>
+
   <div class="top-banner">
     <p>NYDC 2.0 — SOCIAL MEDIA DEPARTMENT PORTAL</p>
   </div>
+
   <main class="sm-wrapper">
     <div class="sm-container">
+
       <!-- 1. LOGIN GATE -->
       <section id="login-section" class="registration-card sm-login-card" aria-labelledby="login-heading">
         <div class="card-header">
@@ -45,3 +48,244 @@
           <p id="login-error" class="password-error" role="alert"></p>
           <button type="submit" class="submit-btn" id="login-btn">Authorize Entry →</button>
         </form>
+        <div class="sm-access-note">
+          <strong>Role permissions:</strong> Team members can view the schedule and update status on assigned work. Only the <strong>Social Media Dept. Head</strong> and <strong>Founder</strong> can edit dates, add/remove posts, and assign work.
+        </div>
+      </section>
+
+      <!-- 2. LOADING STATE -->
+      <section id="loading-section" class="registration-card sm-loading-card" style="display:none;" aria-live="polite">
+        <div class="spinner"></div>
+        <p id="loading-text">Verifying department credentials...</p>
+      </section>
+
+      <!-- 3. SOCIAL MEDIA CALENDAR DASHBOARD -->
+      <section id="sm-dashboard" style="display:none;">
+        <header class="sm-header">
+          <div>
+            <div class="sm-eyebrow">Social Media &amp; Content Creation</div>
+            <h1>NYDC 2.0</h1>
+            <div class="sm-subtitle">
+              <span>Content calendar, December 2026 to event week, 2027</span>
+              <span id="role-badge" class="sm-role-badge"></span>
+              <span id="user-email-label"></span>
+            </div>
+          </div>
+          <div class="sm-header-right">
+            <div class="sm-countdown" id="count"></div>
+            <div class="sm-header-actions">
+              <button type="button" class="sm-btn sm-btn-ghost" id="manage-team-btn" style="display:none;">Manage Team</button>
+              <button type="button" class="sm-btn sm-btn-ghost" id="export-csv-btn">Export CSV</button>
+              <a href="admin.html" class="sm-btn sm-btn-ghost" id="admin-nav-btn" style="display:none;">Admin Panel</a>
+              <button type="button" class="sm-btn sm-btn-danger" id="sm-logout-btn">Exit Session</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Key Milestone Dates -->
+        <div class="sm-panel" aria-label="Key milestone dates">
+          <div class="sm-panel-label-row">
+            <span class="sm-panel-label">Key Milestone Dates</span>
+            <span id="dates-mode-pill" class="sm-lock-pill" style="display:none;">Read-only · Founder / SM Head only</span>
+          </div>
+          <div class="sm-bar" id="dates"></div>
+        </div>
+
+        <!-- Filters -->
+        <div class="sm-panel" aria-label="Filter calendar items">
+          <div class="sm-bar sm-filter-bar">
+            <input id="q" class="sm-input sm-search" type="search" placeholder="Search content, assignee, or notes" aria-label="Search content">
+            <select id="ft" class="sm-select" aria-label="Type">
+              <option value="">All types</option>
+              <option value="Reel">Reel</option>
+              <option value="Post">Post</option>
+              <option value="Story">Story</option>
+            </select>
+            <select id="fs" class="sm-select" aria-label="Status">
+              <option value="">All statuses</option>
+              <option value="Not completed">Not completed</option>
+              <option value="Completed">Completed</option>
+              <option value="Delayed">Delayed</option>
+            </select>
+            <select id="fi" class="sm-select" aria-label="Assignee"></select>
+            <button type="button" class="sm-btn" id="my-tasks-btn" aria-pressed="false" style="display:none;">My Tasks</button>
+          </div>
+        </div>
+
+        <!-- Month Switcher -->
+        <nav class="sm-months" id="months" aria-label="Months"></nav>
+
+        <!-- Live Sync Status -->
+        <div class="sm-status-banner" id="note" role="status" aria-live="polite">Connecting to shared calendar…</div>
+
+        <!-- Month Heading & Progress -->
+        <div class="sm-month-head">
+          <div>
+            <h2 id="title"></h2>
+            <div class="sm-stats" id="stats"></div>
+          </div>
+          <div class="sm-progress-wrap">
+            <div class="sm-progress-labels">
+              <span>Month Completion</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="sm-progress-track">
+              <div class="sm-progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm-legend" aria-hidden="true">
+          <span class="sm-legend-chip"><span class="sm-swatch reel"></span> Reel</span>
+          <span class="sm-legend-chip"><span class="sm-swatch post"></span> Post</span>
+          <span class="sm-legend-chip"><span class="sm-swatch story"></span> Story</span>
+          <span class="sm-legend-chip"><span class="sm-swatch delayed"></span> Delayed</span>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="sm-grid" id="grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ITEM CREATE / EDIT / ASSIGN DIALOG -->
+  <dialog id="dlg" class="sm-dialog" aria-labelledby="dlg-heading">
+    <div class="sm-dialog-head">
+      <h3 id="dlg-heading">Edit Content Item</h3>
+      <button type="button" class="sm-btn sm-btn-ghost" id="dlg-close-x" aria-label="Close modal">×</button>
+    </div>
+    <form method="dialog" class="sm-dialog-form" id="dlg-form">
+      <label>
+        Content Title
+        <input id="eT" class="sm-input" required placeholder="e.g. Reel: MUN committee reveal">
+      </label>
+
+      <div class="sm-dialog-row">
+        <label>
+          Type
+          <select id="eY" class="sm-select">
+            <option value="Reel">Reel</option>
+            <option value="Post">Post</option>
+            <option value="Story">Story</option>
+          </select>
+        </label>
+        <label>
+          Publish Date
+          <input id="eD" class="sm-input" type="date" required>
+        </label>
+      </div>
+
+      <div class="sm-dialog-row">
+        <label>
+          Assigned To
+          <input id="eI" class="sm-input" list="names" placeholder="Select or type name">
+          <datalist id="names"></datalist>
+        </label>
+        <label>
+          Status
+          <select id="eS" class="sm-select">
+            <option value="Not completed">Not completed</option>
+            <option value="Completed">Completed</option>
+            <option value="Delayed">Delayed</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Brief / Notes / Draft Link
+        <textarea id="eN" class="sm-textarea" placeholder="Caption cues, Canva/Drive link, or shoot instructions"></textarea>
+      </label>
+
+      <div class="sm-dialog-meta" id="dlg-meta" style="display:none;"></div>
+
+      <div class="sm-dialog-actions">
+        <div class="sm-dialog-actions-left">
+          <button type="submit" class="sm-btn sm-btn-primary" id="dlg-save-btn" value="save">Save</button>
+          <button type="submit" class="sm-btn sm-btn-ghost" value="cancel" formnovalidate>Cancel</button>
+        </div>
+        <button type="submit" class="sm-btn sm-btn-danger" id="dlg-del-btn" value="del" formnovalidate>Remove item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MANAGE TEAM & ACCESS DIALOG (Founder / SM Head / Admin only) -->
+  <dialog id="team-dlg" class="sm-dialog sm-dialog-wide" aria-labelledby="team-dlg-heading">
+    <div class="sm-dialog-head">
+      <h3 id="team-dlg-heading">Manage Social Media Access</h3>
+      <button type="button" class="sm-btn sm-btn-ghost" id="team-close-x" aria-label="Close modal">×</button>
+    </div>
+    <div class="sm-dialog-form">
+      <!-- Quick Create Team Account in Firebase Auth + Firestore -->
+      <section class="sm-create-box" aria-labelledby="create-member-heading">
+        <div class="sm-panel-label-row" style="margin-bottom:8px;">
+          <span class="sm-panel-label" id="create-member-heading">Create New Account (Firebase Auth + Access List)</span>
+        </div>
+        <div class="sm-create-grid">
+          <label>
+            Full Name
+            <input id="new-member-name" class="sm-input" type="text" placeholder="e.g. Aryan Kumar">
+          </label>
+          <label>
+            Role
+            <select id="new-member-role" class="sm-select">
+              <option value="sm_member">Team Member</option>
+              <option value="sm_head">SM Dept. Head</option>
+              <option value="founder">Founder</option>
+            </select>
+          </label>
+          <label>
+            Email
+            <input id="new-member-email" class="sm-input" type="email" placeholder="member@nydc.com">
+          </label>
+          <label>
+            Password (min 6 chars)
+            <div class="sm-password-wrapper">
+              <input id="new-member-password" class="sm-input" type="password" minlength="6" placeholder="Temporary password" style="width:100%;">
+              <button type="button" class="sm-password-toggle" id="new-member-pw-toggle" aria-label="Toggle new member password visibility">👁</button>
+            </div>
+          </label>
+        </div>
+        <div class="sm-create-actions">
+          <button type="button" class="sm-btn sm-btn-primary" id="create-member-btn">+ Create &amp; Grant Access</button>
+          <span class="sm-helper-text">Passwords are stored securely in Firebase Auth (never in Firestore). You stay logged in.</span>
+        </div>
+        <p id="create-member-status" class="sm-inline-msg" role="status" aria-live="polite" style="display:none;"></p>
+      </section>
+
+      <form method="dialog" id="team-form" class="sm-team-form">
+        <label>
+          Founder Email(s) — Full Edit &amp; Assign
+          <input id="cfg-founders" class="sm-input" placeholder="founder@nydc.com, cofounder@nydc.com">
+          <span class="sm-helper-text">Comma-separated Firebase Auth emails.</span>
+        </label>
+
+        <label>
+          Social Media Dept. Head Email(s) — Full Edit &amp; Assign
+          <input id="cfg-heads" class="sm-input" placeholder="sm.head@nydc.com">
+          <span class="sm-helper-text">Comma-separated Firebase Auth emails.</span>
+        </label>
+
+        <div>
+          <div class="sm-panel-label-row" style="margin-bottom:8px;">
+            <span class="sm-panel-label">Social Media Team Members (View + Update Assigned Status)</span>
+            <button type="button" class="sm-btn sm-btn-ghost" id="add-member-row-btn">+ Add Existing Email</button>
+          </div>
+          <div class="sm-member-rows" id="cfg-members-list"></div>
+        </div>
+
+        <p class="sm-helper-text">Changes save to <code>settings/social_media</code> in Firestore. Removing a member here revokes portal access immediately.</p>
+
+        <div class="sm-dialog-actions">
+          <div class="sm-dialog-actions-left">
+            <button type="submit" class="sm-btn sm-btn-primary" value="save">Save Access List</button>
+            <button type="submit" class="sm-btn sm-btn-ghost" value="cancel" formnovalidate>Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="../js/social-media.js"></script>
+</body>
+</html>

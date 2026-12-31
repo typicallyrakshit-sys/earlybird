@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /registration/html/admin.html
+Disallow: /registration/html/social-media.html
 
 Sitemap: https://nydc.co.in/sitemap.xml
