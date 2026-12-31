@@ -15,6 +15,9 @@ import {
   formatMonthLabel,
   mergeItems,
   getKnownAssignees,
+  parseAssignees,
+  getItemAssignees,
+  formatAssignees,
   canEditItemStatus,
   isAssignedToUser,
   normalizeEmailList,
@@ -96,6 +99,11 @@ export function initSocialMediaApp(adapter) {
   const eY = $('eY');
   const eD = $('eD');
   const eI = $('eI');
+  const eIAddBtn = $('eI-add-btn');
+  const eIInputRow = $('eI-input-row');
+  const eIChips = $('eI-chips');
+  const eIPicker = $('eI-picker');
+  const eICount = $('eI-count');
   const eS = $('eS');
   const eN = $('eN');
   const namesList = $('names');
@@ -126,6 +134,7 @@ export function initSocialMediaApp(adapter) {
     month: '2026-12',
     onlyMine: false,
     editingItem: null,
+    editingAssignees: [],
     ready: false,
     unsubs: []
   };
@@ -216,6 +225,77 @@ export function initSocialMediaApp(adapter) {
     });
   }
 
+  function getAllKnownAssignees() {
+    return getKnownAssignees(mergeItems(state.dates, state.saved), state.teamConfig);
+  }
+
+  function renderAssigneeEditor(isEditor) {
+    const selected = state.editingAssignees || [];
+    if (eICount) {
+      eICount.textContent = selected.length === 1 ? '1 selected' : `${selected.length} selected`;
+    }
+    if (eIInputRow) {
+      eIInputRow.style.display = isEditor ? 'flex' : 'none';
+    }
+    if (eIChips) {
+      eIChips.replaceChildren();
+      if (selected.length === 0) {
+        const empty = createEl('span', 'sm-helper-text', 'Unassigned');
+        eIChips.append(empty);
+      } else {
+        selected.forEach((name) => {
+          const chip = createEl('span', 'sm-chip', name);
+          if (isEditor) {
+            const rm = createEl('button', 'sm-chip-remove', '×');
+            rm.type = 'button';
+            rm.setAttribute('aria-label', `Remove ${name}`);
+            rm.addEventListener('click', () => {
+              state.editingAssignees = state.editingAssignees.filter(
+                (n) => n.toLowerCase() !== name.toLowerCase()
+              );
+              renderAssigneeEditor(true);
+            });
+            chip.append(rm);
+          }
+          eIChips.append(chip);
+        });
+      }
+    }
+    if (eIPicker) {
+      eIPicker.replaceChildren();
+      if (isEditor) {
+        const selectedKeys = new Set(selected.map((n) => n.toLowerCase()));
+        const known = getAllKnownAssignees();
+        known.forEach((name) => {
+          const isSel = selectedKeys.has(name.toLowerCase());
+          const pill = createEl('button', `sm-picker-pill${isSel ? ' is-selected' : ''}`, name);
+          pill.type = 'button';
+          pill.setAttribute('aria-pressed', String(isSel));
+          pill.addEventListener('click', () => {
+            if (isSel) {
+              state.editingAssignees = state.editingAssignees.filter(
+                (n) => n.toLowerCase() !== name.toLowerCase()
+              );
+            } else {
+              state.editingAssignees = parseAssignees([...state.editingAssignees, name]);
+            }
+            renderAssigneeEditor(true);
+          });
+          eIPicker.append(pill);
+        });
+      }
+    }
+  }
+
+  function addAssigneesFromInput() {
+    if (!eI || !state.access?.isEditor) return;
+    const incoming = parseAssignees(eI.value);
+    if (!incoming.length) return;
+    state.editingAssignees = parseAssignees([...state.editingAssignees, ...incoming]);
+    eI.value = '';
+    renderAssigneeEditor(true);
+  }
+
   function openItemDialog(item) {
     if (!state.access || !state.ready) {
       setNote('Still connecting to the calendar. Please wait a moment.', true);
@@ -223,6 +303,7 @@ export function initSocialMediaApp(adapter) {
     }
 
     state.editingItem = item;
+    state.editingAssignees = getItemAssignees(item);
     const isEditor = state.access.isEditor;
     const canStatus = canEditItemStatus(state.access, item);
 
@@ -236,7 +317,7 @@ export function initSocialMediaApp(adapter) {
     eT.value = item.title || '';
     eY.value = item.type || 'Post';
     eD.value = item.date || `${state.month}-01`;
-    eI.value = item.intern || '';
+    eI.value = '';
     eS.value = item.status || 'Not completed';
     if (eN) eN.value = item.notes || '';
 
@@ -247,6 +328,7 @@ export function initSocialMediaApp(adapter) {
     eI.disabled = !isEditor;
     eS.disabled = !canStatus;
     if (eN) eN.disabled = !canStatus;
+    renderAssigneeEditor(isEditor);
 
     if (dlgSaveBtn) {
       dlgSaveBtn.style.display = canStatus ? 'inline-flex' : 'none';
@@ -297,10 +379,12 @@ export function initSocialMediaApp(adapter) {
     let patch;
 
     if (isEditor) {
+      const mergedAssignees = parseAssignees([...(state.editingAssignees || []), ...parseAssignees(eI.value)]);
       patch = {
         ...(state.saved[item.id] || {}),
         id: item.id,
-        intern: eI.value.trim(),
+        assignees: mergedAssignees,
+        intern: formatAssignees(mergedAssignees),
         status: eS.value,
         notes: eN ? eN.value.trim() : '',
         updatedBy: state.access.email,
@@ -626,11 +710,19 @@ export function initSocialMediaApp(adapter) {
     const whoVal = assigneeFilter?.value || '';
 
     const visibleItems = inMonth.filter((item) => {
-      const hay = `${item.title} ${item.intern} ${item.notes || ''}`.toLowerCase();
+      const itemAssignees = getItemAssignees(item);
+      const assignedText = formatAssignees(itemAssignees);
+      const hay = `${item.title} ${assignedText} ${item.notes || ''}`.toLowerCase();
       if (q && !hay.includes(q)) return false;
       if (typeVal && item.type !== typeVal) return false;
       if (statusVal && item.status !== statusVal) return false;
-      if (whoVal && (whoVal === '-' ? Boolean(item.intern) : item.intern !== whoVal)) return false;
+      if (whoVal) {
+        if (whoVal === '-') {
+          if (itemAssignees.length > 0) return false;
+        } else if (!itemAssignees.some((n) => n.toLowerCase() === whoVal.toLowerCase())) {
+          return false;
+        }
+      }
       if (state.onlyMine && !isAssignedToUser(item, state.access)) return false;
       return true;
     });
@@ -695,7 +787,8 @@ export function initSocialMediaApp(adapter) {
         );
         btn.type = 'button';
         btn.dataset.itemId = item.id;
-        btn.append(createEl('small', '', item.type + (item.intern ? `, ${item.intern}` : '')));
+        const assignedText = formatAssignees(getItemAssignees(item));
+        btn.append(createEl('small', '', item.type + (assignedText ? ` · ${assignedText}` : '')));
         btn.append(document.createTextNode(item.title));
         btn.addEventListener('click', () => openItemDialog(item));
         box.append(btn);
@@ -857,6 +950,15 @@ export function initSocialMediaApp(adapter) {
     });
   }
   if (dlgCloseX) dlgCloseX.addEventListener('click', () => closeDialog(dlg));
+  if (eIAddBtn) eIAddBtn.addEventListener('click', addAssigneesFromInput);
+  if (eI) {
+    eI.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addAssigneesFromInput();
+      }
+    });
+  }
 
   if (teamForm) {
     teamForm.addEventListener('submit', (e) => {

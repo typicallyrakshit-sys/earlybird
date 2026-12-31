@@ -183,13 +183,44 @@ export function resolveSocialAccess(email, socialDoc, adminDoc, fallbackAdmin = 
   return denied;
 }
 
+export function parseAssignees(value) {
+  const rawList = Array.isArray(value)
+    ? value
+    : String(value || '').split(',');
+  const seen = new Set();
+  const out = [];
+  for (const entry of rawList) {
+    const clean = String(entry || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+export function getItemAssignees(item) {
+  if (!item) return [];
+  if (Array.isArray(item.assignees)) return parseAssignees(item.assignees);
+  return parseAssignees(item.intern);
+}
+
+export function formatAssignees(value) {
+  return parseAssignees(value).join(', ');
+}
+
 export function isAssignedToUser(item, access) {
   if (!item || !access || !access.authorized) return false;
-  const assignee = String(item.intern || '').trim().toLowerCase();
-  if (!assignee) return false;
+  const assignees = getItemAssignees(item);
+  if (assignees.length === 0) return false;
   const userName = String(access.displayName || '').trim().toLowerCase();
   const userEmail = normalizeEmail(access.email);
-  return assignee === userEmail || (Boolean(userName) && assignee === userName);
+  return assignees.some((entry) => {
+    const clean = entry.toLowerCase();
+    return clean === userEmail || (Boolean(userName) && clean === userName);
+  });
 }
 
 export function canEditItemStatus(access, item) {
@@ -413,7 +444,9 @@ export function getKnownAssignees(itemsList = [], teamConfig = null) {
     });
   }
   itemsList.forEach((x) => {
-    if (x.intern && x.intern.trim()) names.add(x.intern.trim());
+    getItemAssignees(x).forEach((name) => {
+      if (name) names.add(name);
+    });
   });
   return Array.from(names).sort((a, b) => a.localeCompare(b));
 }
@@ -433,12 +466,13 @@ export function itemsToCsv(itemsList = []) {
   );
   const rows = [headers.map(escapeCsvCell).join(',')];
   for (const item of sorted) {
+    const assignedText = formatAssignees(getItemAssignees(item)) || 'Unassigned';
     rows.push(
       [
         item.date,
         item.type,
         item.title,
-        item.intern || 'Unassigned',
+        assignedText,
         item.status,
         item.notes || '',
         item.updatedBy || ''

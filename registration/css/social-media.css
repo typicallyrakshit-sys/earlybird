@@ -729,6 +729,96 @@
   color: var(--sm-mute);
 }
 
+.sm-assignee-count-wrap {
+  display: grid;
+  gap: 5px;
+  align-content: end;
+  padding-bottom: 8px;
+}
+
+.sm-assignee-count {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.sm-assignee-field {
+  display: grid;
+  gap: 8px;
+}
+
+.sm-assignee-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sm-assignee-input-row .sm-input {
+  flex: 1;
+}
+
+.sm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(229, 21, 47, 0.2);
+  border: 1px solid rgba(229, 21, 47, 0.55);
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.sm-chip-remove {
+  background: transparent;
+  border: 0;
+  color: #fca5a5;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.sm-chip-remove:hover {
+  color: #fff;
+}
+
+.sm-member-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sm-picker-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--sm-line);
+  color: #d6caca;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.sm-picker-pill:hover {
+  border-color: rgba(229, 21, 47, 0.6);
+  color: #fff;
+}
+
+.sm-picker-pill.is-selected {
+  background: var(--sm-red);
+  border-color: var(--sm-red-bright);
+  color: #fff;
+}
+
 .sm-textarea {
   min-height: 74px;
   resize: vertical;

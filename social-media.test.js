@@ -10,6 +10,10 @@ import {
   getCountdownText,
   resolveSocialAccess,
   canEditItemStatus,
+  parseAssignees,
+  getItemAssignees,
+  formatAssignees,
+  getKnownAssignees,
   itemsToCsv
 } from './registration/js/social-calendar-data.js';
 import { initSocialMediaApp } from './registration/js/social-media-ui.js';
@@ -167,6 +171,15 @@ describe('NYDC 2.0 Social Media Calendar Data & RBAC', () => {
     expect(canEditItemStatus(member, { intern: 'aryan@nydc.com' })).toBe(true);
     expect(canEditItemStatus(member, { intern: 'Yuvraj Veltoori' })).toBe(false);
     expect(canEditItemStatus(member, { intern: '' })).toBe(false);
+
+    // Multi-member task assignment compatibility
+    expect(parseAssignees('Aryan Kumar, Riya Verma, aryan kumar')).toEqual(['Aryan Kumar', 'Riya Verma']);
+    expect(getItemAssignees({ assignees: ['Aryan Kumar', 'Riya Verma'], intern: 'Aryan Kumar' })).toEqual(['Aryan Kumar', 'Riya Verma']);
+    expect(getItemAssignees({ intern: 'Aryan Kumar, Riya Verma' })).toEqual(['Aryan Kumar', 'Riya Verma']);
+    expect(formatAssignees(['Aryan Kumar', 'Riya Verma'])).toBe('Aryan Kumar, Riya Verma');
+    expect(canEditItemStatus(member, { assignees: ['Riya Verma', 'Aryan Kumar'] })).toBe(true);
+    expect(canEditItemStatus(member, { assignees: ['Riya Verma', 'Yuvraj Veltoori'] })).toBe(false);
+    expect(getKnownAssignees([{ assignees: ['Riya Verma', 'Aryan Kumar'] }], null)).toEqual(['Aryan Kumar', 'Riya Verma']);
   });
 });
 
@@ -398,5 +411,53 @@ describe('NYDC 2.0 Social Media Portal Page & UI Controller', () => {
     await vi.waitFor(() => {
       expect(adapter.auth.sendPasswordReset).toHaveBeenCalledWith('aryan@nydc.com');
     });
+  });
+
+  test('assigns a single task to multiple members via picker pills, Add button, and filters by each', async () => {
+    const adapter = createMockAdapter({
+      socialDoc: {
+        headEmails: ['saumya@nydc.com'],
+        members: [
+          { email: 'aryan@nydc.com', name: 'Aryan Kumar' },
+          { email: 'riya@nydc.com', name: 'Riya Verma' }
+        ]
+      }
+    });
+    appInstance = initSocialMediaApp(adapter);
+
+    await adapter.emitAuth({ email: 'saumya@nydc.com' });
+    adapter.emitInitialData();
+
+    document.querySelector('.sm-add-btn[aria-label="Add content on 2026-12-18"]').click();
+    document.getElementById('eT').value = 'Shared Promo Shoot';
+    document.getElementById('eY').value = 'Reel';
+
+    // Select both Aryan and Riya via quick toggle pills
+    const pills = Array.from(document.querySelectorAll('.sm-picker-pill'));
+    pills.find((p) => p.textContent === 'Aryan Kumar').click();
+    pills.find((p) => p.textContent === 'Riya Verma').click();
+    expect(document.getElementById('eI-count').textContent).toBe('2 selected');
+
+    // Add a third custom member via input + Add button, then remove via chip ×
+    document.getElementById('eI').value = 'Yuvraj Veltoori';
+    document.getElementById('eI-add-btn').click();
+    expect(document.getElementById('eI-count').textContent).toBe('3 selected');
+    document.querySelector('.sm-chip-remove[aria-label="Remove Yuvraj Veltoori"]').click();
+    expect(document.getElementById('eI-count').textContent).toBe('2 selected');
+
+    document.getElementById('dlg-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => {
+      expect(adapter.store.saveItem).toHaveBeenCalledTimes(1);
+    });
+    const [, saved] = adapter.store.saveItem.mock.calls[0];
+    expect(saved.assignees).toEqual(['Aryan Kumar', 'Riya Verma']);
+    expect(saved.intern).toBe('Aryan Kumar, Riya Verma');
+
+    // Filter individually by Riya Verma -> finds the shared task
+    const fi = document.getElementById('fi');
+    fi.value = 'Riya Verma';
+    fi.dispatchEvent(new Event('input'));
+    expect(document.querySelectorAll('.sm-item')).toHaveLength(1);
+    expect(document.querySelector('.sm-item').textContent).toContain('Aryan Kumar, Riya Verma');
   });
 });

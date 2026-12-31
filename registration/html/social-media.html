@@ -178,11 +178,6 @@
 
       <div class="sm-dialog-row">
         <label>
-          Assigned To
-          <input id="eI" class="sm-input" list="names" placeholder="Select or type name">
-          <datalist id="names"></datalist>
-        </label>
-        <label>
           Status
           <select id="eS" class="sm-select">
             <option value="Not completed">Not completed</option>
@@ -190,6 +185,21 @@
             <option value="Delayed">Delayed</option>
           </select>
         </label>
+        <div class="sm-assignee-count-wrap">
+          <span class="sm-panel-label">Assigned Members</span>
+          <span id="eI-count" class="sm-assignee-count">0 selected</span>
+        </div>
+      </div>
+
+      <div class="sm-assignee-field">
+        <label for="eI">Assigned To (select multiple)</label>
+        <div id="eI-chips" class="sm-chips" aria-live="polite"></div>
+        <div class="sm-assignee-input-row" id="eI-input-row">
+          <input id="eI" class="sm-input" list="names" placeholder="Type name or email (or comma-separated) and click Add">
+          <button type="button" class="sm-btn sm-btn-ghost" id="eI-add-btn">Add</button>
+          <datalist id="names"></datalist>
+        </div>
+        <div id="eI-picker" class="sm-member-picker" aria-label="Toggle team members"></div>
       </div>
 
       <label>
