@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>NYDC 2.0 Team Workspace</title>
+  <link rel="stylesheet" href="../css/registration.css">
+  <link rel="stylesheet" href="../css/workspace.css">
+  <link rel="icon" href="../../NYDC-Final-main/images/nydc-logo.png" type="image/png">
+</head>
+<body>
+  <div class="bg-ambience"></div>
+  <div class="border-frame"></div>
+  <div class="grainy-border-left"></div>
+  <div class="grainy-border-right"></div>
+
+  <div class="top-banner">
+    <p>NYDC 2.0 — UNIFIED TEAM WORKSPACE</p>
+  </div>
+
+  <main class="ws-wrapper">
+    <div class="ws-container">
+
+      <!-- 1. LOGIN GATE -->
+      <section id="login-section" class="registration-card ws-login-card" aria-labelledby="ws-login-heading">
+        <div class="card-header">
+          <span class="card-tag">NYDC TEAM ACCESS</span>
+          <h1 id="ws-login-heading">Team <span>Workspace</span></h1>
+          <p class="card-subtitle">Sign in with your authorized NYDC team credentials to access your role-based dashboard, departments, tasks, and on-site meetings.</p>
+        </div>
+        <div class="divider"></div>
+        <form id="ws-login-form">
+          <div class="form-group">
+            <label for="ws-email">Team Email</label>
+            <input type="email" id="ws-email" required autocomplete="email" placeholder="name@nydc.com">
+          </div>
+          <div class="form-group">
+            <label for="ws-password">Password</label>
+            <div class="ws-password-wrapper">
+              <input type="password" id="ws-password" required autocomplete="current-password" placeholder="••••••••">
+              <button type="button" class="ws-password-toggle" id="ws-pw-toggle" aria-label="Toggle password visibility">
+                <svg id="ws-eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg id="ws-eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+          <p id="ws-login-error" class="password-error" role="alert"></p>
+          <button type="submit" class="submit-btn" id="ws-login-btn">Enter Workspace →</button>
+        </form>
+        <div class="ws-access-note">
+          <strong>Role-based access:</strong> Members see their personal dashboard and team calendar. <strong>Dept. Heads</strong> manage their department's members, tasks &amp; meetings. <strong>Core &amp; Founders</strong> supervise all departments.
+        </div>
+      </section>
+
+      <!-- 2. LOADING STATE -->
+      <section id="loading-section" class="registration-card ws-loading-card" style="display:none;" aria-live="polite">
+        <div class="spinner"></div>
+        <p id="ws-loading-text">Verifying workspace credentials...</p>
+      </section>
+
+      <!-- 3. UNIFIED WORKSPACE DASHBOARD -->
+      <section id="ws-dashboard" style="display:none;">
+        <header class="ws-header">
+          <div class="ws-header-left">
+            <div class="ws-eyebrow">NYDC 2.0 Internal Operating System</div>
+            <h1 id="ws-welcome-heading">Welcome back</h1>
+            <div class="ws-identity-row">
+              <span id="ws-role-badge" class="ws-role-badge"></span>
+              <span id="ws-dept-pills" class="ws-dept-pills"></span>
+              <span id="ws-user-email" class="ws-user-email"></span>
+            </div>
+          </div>
+          <div class="ws-header-actions">
+            <button type="button" class="ws-btn ws-btn-ghost ws-notif-btn" id="ws-notif-btn" aria-expanded="false" aria-controls="ws-notif-panel">
+              Alerts <span class="ws-notif-badge" id="ws-notif-count" style="display:none;">0</span>
+            </button>
+            <button type="button" class="ws-btn ws-btn-ghost" id="ws-export-summary-btn" style="display:none;">Export Report</button>
+            <button type="button" class="ws-btn ws-btn-primary" id="ws-add-member-btn" style="display:none;">+ Add Member</button>
+            <button type="button" class="ws-btn ws-btn-ghost" id="ws-add-dept-btn" style="display:none;">+ Department</button>
+            <a href="social-media.html" class="ws-btn ws-btn-ghost" id="ws-sm-link" style="display:none;">SM Calendar</a>
+            <button type="button" class="ws-btn ws-btn-danger" id="ws-logout-btn">Exit Session</button>
+          </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="ws-tabs" id="ws-tabs" aria-label="Workspace sections">
+          <button type="button" class="ws-tab is-active" data-tab="overview">Overview</button>
+          <button type="button" class="ws-tab" data-tab="roster">Team Roster</button>
+          <button type="button" class="ws-tab" data-tab="departments">Departments</button>
+          <button type="button" class="ws-tab" data-tab="tasks">Tasks <span class="ws-tab-pill is-live-pill" id="ws-tasks-tab-count">0</span></button>
+          <button type="button" class="ws-tab" data-tab="meetings">Calendar &amp; Meetings <span class="ws-tab-pill is-live-pill" id="ws-meetings-tab-count">0</span></button>
+          <button type="button" class="ws-tab" data-tab="pr" id="ws-pr-tab-btn" style="display:none;">PR Outreach <span class="ws-tab-pill is-live-pill" id="ws-pr-tab-count">0</span></button>
+        </nav>
+
+        <!-- Sync Status Banner -->
+        <div class="ws-status-banner" id="ws-status-note" role="status" aria-live="polite">Connecting to NYDC workspace…</div>
+
+        <!-- Notifications Drawer -->
+        <section id="ws-notif-panel" class="ws-notif-panel" style="display:none;" aria-label="Workspace notifications">
+          <div class="ws-notif-head">
+            <h3>Alerts &amp; Reminders</h3>
+            <button type="button" class="ws-icon-close" id="ws-notif-close" aria-label="Close alerts">✕</button>
+          </div>
+          <div id="ws-notif-list" class="ws-notif-list"></div>
+        </section>
+
+        <!-- TAB: OVERVIEW -->
+        <div class="ws-panel-view" id="view-overview">
+          <div class="ws-stats-grid" id="ws-stats-grid"></div>
+
+          <div class="ws-section-head">
+            <div>
+              <h2>Connected Portals</h2>
+              <p>Direct access to active NYDC tools based on your role and department.</p>
+            </div>
+          </div>
+          <div class="ws-portals-grid" id="ws-portals-grid"></div>
+
+          <div class="ws-section-head">
+            <div>
+              <h2 id="ws-depts-heading">Departments</h2>
+              <p id="ws-depts-sub">Live headcount and leadership overview across NYDC 2.0.</p>
+            </div>
+            <button type="button" class="ws-btn ws-btn-ghost ws-btn-sm" id="ws-overview-manage-depts" style="display:none;">Manage Departments</button>
+          </div>
+          <div class="ws-depts-grid" id="ws-overview-depts"></div>
+
+          <div class="ws-section-head">
+            <div>
+              <h2>Rollout Progress</h2>
+              <p>Building the complete NYDC operating system phase by phase.</p>
+            </div>
+          </div>
+          <div class="ws-roadmap-grid">
+            <article class="ws-roadmap-card is-live">
+              <span class="ws-phase-tag">Phase 1 · Live</span>
+              <h3>Unified Portal &amp; RBAC</h3>
+              <p>Single login, role hierarchy, dynamic departments, team provisioning, and portal hub.</p>
+            </article>
+            <article class="ws-roadmap-card is-live">
+              <span class="ws-phase-tag">Phase 2 · Live</span>
+              <h3>Task Assignment Engine</h3>
+              <p>Assign tasks with deadlines and priorities, live status updates, SM Calendar bridge &amp; CSV export.</p>
+            </article>
+            <article class="ws-roadmap-card is-live">
+              <span class="ws-phase-tag">Phase 3 · Live</span>
+              <h3>Unified Calendar &amp; Scheduling</h3>
+              <p>Personal &amp; dept calendar showing task deadlines, scheduled meetings, and key milestones.</p>
+            </article>
+            <article class="ws-roadmap-card is-live">
+              <span class="ws-phase-tag">Phase 4 · Live</span>
+              <h3>Built-In On-Site Meetings</h3>
+              <p>Native WebRTC audio/video meeting rooms hosted directly on the NYDC site—no Zoom or Meet.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- TAB: TEAM ROSTER -->
+        <div class="ws-panel-view" id="view-roster" style="display:none;">
+          <div class="ws-toolbar">
+            <input id="ws-roster-search" class="ws-input ws-search" type="search" placeholder="Search by name, email, or title" aria-label="Search team roster">
+            <select id="ws-roster-dept" class="ws-select" aria-label="Filter by department"></select>
+            <select id="ws-roster-role" class="ws-select" aria-label="Filter by role">
+              <option value="">All roles</option>
+              <option value="founder">Founder</option>
+              <option value="admin">Admin</option>
+              <option value="core">Core Member</option>
+              <option value="dept_head">Dept. Head</option>
+              <option value="member">Team Member</option>
+            </select>
+            <button type="button" class="ws-btn ws-btn-primary" id="ws-roster-add-btn" style="display:none;">+ Add / Provision Member</button>
+          </div>
+          <div class="ws-table-wrap">
+            <table class="ws-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Role</th>
+                  <th>Departments</th>
+                  <th>Status</th>
+                  <th class="ws-th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ws-roster-tbody"></tbody>
+            </table>
+          </div>
+          <div class="ws-empty-state" id="ws-roster-empty" style="display:none;">No team members match the current filters.</div>
+        </div>
+
+        <!-- TAB: DEPARTMENTS -->
+        <div class="ws-panel-view" id="view-departments" style="display:none;">
+          <div class="ws-section-head">
+            <div>
+              <h2>NYDC Departments</h2>
+              <p>Starts with the 5 core departments from the team page. Core, Admins &amp; Founders can add new departments anytime.</p>
+            </div>
+            <button type="button" class="ws-btn ws-btn-primary" id="ws-depts-add-btn" style="display:none;">+ New Department</button>
+          </div>
+          <div class="ws-depts-grid" id="ws-full-depts"></div>
+        </div>
+
+        <!-- TAB: TASKS (PHASE 2 LIVE) -->
+        <div class="ws-panel-view" id="view-tasks" style="display:none;">
+          <div class="ws-section-head">
+            <div>
+              <h2 id="ws-tasks-heading">Tasks &amp; Deliverables</h2>
+              <p id="ws-tasks-sub">Track deadlines, update progress, and supervise department execution live.</p>
+            </div>
+            <div class="ws-row-actions">
+              <button type="button" class="ws-btn ws-btn-ghost" id="ws-tasks-export-btn">Export CSV</button>
+              <button type="button" class="ws-btn ws-btn-primary" id="ws-create-task-btn" style="display:none;">+ Assign Task</button>
+            </div>
+          </div>
+
+          <div class="ws-stats-grid ws-tasks-stats" id="ws-tasks-stats"></div>
+
+          <div class="ws-progress-card" id="ws-tasks-progress-card">
+            <div class="ws-progress-top">
+              <span id="ws-tasks-progress-label">Overall Completion</span>
+              <strong id="ws-tasks-progress-pct">0%</strong>
+            </div>
+            <div class="ws-progress-track">
+              <div class="ws-progress-fill" id="ws-tasks-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="ws-toolbar">
+            <input id="ws-task-search" class="ws-input ws-search" type="search" placeholder="Search tasks, assignees, or notes" aria-label="Search tasks">
+            <select id="ws-task-dept" class="ws-select" aria-label="Filter tasks by department"></select>
+            <select id="ws-task-status" class="ws-select" aria-label="Filter tasks by status">
+              <option value="">All statuses</option>
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="review">In Review</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="ws-task-priority" class="ws-select" aria-label="Filter tasks by priority">
+              <option value="">All priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="normal">Normal</option>
+              <option value="low">Low</option>
+            </select>
+            <button type="button" class="ws-btn ws-btn-ghost" id="ws-task-mine-btn" aria-pressed="false">My Tasks</button>
+          </div>
+
+          <div class="ws-tasks-list" id="ws-tasks-list"></div>
+          <div class="ws-empty-state" id="ws-tasks-empty" style="display:none;">No tasks match the current filters.</div>
+        </div>
+
+        <!-- TAB: CALENDAR & MEETINGS (PHASE 3 LIVE) -->
+        <div class="ws-panel-view" id="view-meetings" style="display:none;">
+          <div class="ws-section-head">
+            <div>
+              <h2 id="ws-meetings-heading">Calendar &amp; Meetings</h2>
+              <p id="ws-meetings-sub">See upcoming meetings, task deadlines, and NYDC milestones in one place—join directly on our site.</p>
+            </div>
+            <div class="ws-row-actions">
+              <button type="button" class="ws-btn ws-btn-primary" id="ws-schedule-meeting-btn" style="display:none;">+ Schedule Meeting</button>
+            </div>
+          </div>
+
+          <div id="ws-next-meeting-banner" class="ws-next-meeting" style="display:none;"></div>
+
+          <div class="ws-cal-layout">
+            <!-- Monthly Calendar -->
+            <div class="ws-cal-card">
+              <div class="ws-cal-header">
+                <div class="ws-row-actions">
+                  <button type="button" class="ws-btn ws-btn-ghost ws-btn-sm" id="ws-cal-prev" aria-label="Previous month">← Prev</button>
+                  <button type="button" class="ws-btn ws-btn-ghost ws-btn-sm" id="ws-cal-today">Today</button>
+                  <button type="button" class="ws-btn ws-btn-ghost ws-btn-sm" id="ws-cal-next" aria-label="Next month">Next →</button>
+                </div>
+                <h3 id="ws-cal-month-label" class="ws-cal-month-title">January 2027</h3>
+                <div class="ws-cal-legend">
+                  <span class="ws-legend-dot is-meeting">Meeting</span>
+                  <span class="ws-legend-dot is-task">Task</span>
+                  <span class="ws-legend-dot is-milestone">Milestone</span>
+                </div>
+              </div>
+              <div class="ws-cal-weekdays" id="ws-cal-weekdays"></div>
+              <div class="ws-cal-grid" id="ws-cal-grid"></div>
+            </div>
+
+            <!-- Selected Day / Upcoming Agenda -->
+            <aside class="ws-agenda-panel">
+              <div class="ws-agenda-head">
+                <h3 id="ws-agenda-heading">Selected Day</h3>
+                <span id="ws-agenda-date-label" class="ws-member-sub"></span>
+              </div>
+              <div id="ws-day-agenda-list" class="ws-agenda-list"></div>
+
+              <div class="ws-agenda-head ws-agenda-upcoming-head">
+                <h3>Upcoming &amp; Recent Meetings</h3>
+              </div>
+              <div id="ws-meetings-list" class="ws-agenda-list"></div>
+              <div class="ws-empty-state" id="ws-meetings-empty" style="display:none;">No meetings scheduled for your scope yet.</div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- TAB: PR OUTREACH CRM (Embedded inside Workspace) -->
+        <div class="ws-panel-view" id="view-pr" style="display:none;">
+          <div class="ws-section-head">
+            <div>
+              <h2>Public Relations Outreach</h2>
+              <p>Track schools, colleges, sponsors, media partners, speakers &amp; delegations right inside the workspace.</p>
+            </div>
+            <div class="ws-row-actions">
+              <button type="button" class="ws-btn ws-btn-ghost" id="ws-pr-export-btn">Export CSV</button>
+              <button type="button" class="ws-btn ws-btn-primary" id="ws-pr-add-btn" style="display:none;">+ Add Lead</button>
+            </div>
+          </div>
+
+          <div class="ws-stats-grid" id="ws-pr-stats" style="margin-bottom:14px;"></div>
+
+          <div class="ws-toolbar">
+            <input id="ws-pr-search" class="ws-input ws-search" type="search" placeholder="Search org, contact, email, or notes" aria-label="Search PR leads">
+            <select id="ws-pr-cat" class="ws-select" aria-label="Filter PR leads by category">
+              <option value="">All categories</option>
+              <option value="school">School / College</option>
+              <option value="sponsor">Sponsor / Brand</option>
+              <option value="media">Media Partner</option>
+              <option value="speaker">Speaker / Guest</option>
+              <option value="delegation">Delegation</option>
+              <option value="other">Other</option>
+            </select>
+            <select id="ws-pr-stage" class="ws-select" aria-label="Filter PR leads by stage">
+              <option value="">All stages</option>
+              <option value="lead">Lead</option>
+              <option value="contacted">Contacted</option>
+              <option value="followup">Follow-up</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="declined">Declined</option>
+            </select>
+            <select id="ws-pr-assignee" class="ws-select" aria-label="Filter PR leads by assignee"></select>
+            <button type="button" class="ws-btn ws-btn-ghost" id="ws-pr-mine-btn" aria-pressed="false">My Outreach</button>
+          </div>
+
+          <div class="ws-table-wrap">
+            <table class="ws-table">
+              <thead>
+                <tr>
+                  <th>Organization</th>
+                  <th>Category</th>
+                  <th>Contact</th>
+                  <th>Stage</th>
+                  <th>Follow-up</th>
+                  <th>Assigned To</th>
+                  <th class="ws-th-actions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ws-pr-tbody"></tbody>
+            </table>
+          </div>
+          <div class="ws-empty-state" id="ws-pr-empty" style="display:none;">No outreach leads match the current filters.</div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ADD / EDIT MEMBER DIALOG -->
+  <dialog id="member-dlg" class="ws-dialog" aria-labelledby="member-dlg-heading">
+    <div class="ws-dialog-inner">
+      <div class="ws-dialog-head">
+        <h2 id="member-dlg-heading">Add Team Member</h2>
+        <button type="button" class="ws-icon-close" id="member-dlg-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="member-form">
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Full Name</span>
+            <input type="text" id="m-name" class="ws-input" required placeholder="e.g. Aryan Kumar">
+          </label>
+          <label class="ws-field">
+            <span>Email Address</span>
+            <input type="email" id="m-email" class="ws-input" required placeholder="name@nydc.com">
+          </label>
+          <label class="ws-field">
+            <span>Role</span>
+            <select id="m-role" class="ws-select"></select>
+          </label>
+          <label class="ws-field">
+            <span>Title / Designation</span>
+            <input type="text" id="m-title" class="ws-input" placeholder="e.g. PR Co-Head">
+          </label>
+        </div>
+
+        <fieldset class="ws-fieldset">
+          <legend>Assigned Departments</legend>
+          <div class="ws-checkbox-grid" id="m-depts-grid"></div>
+        </fieldset>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Status</span>
+            <select id="m-status" class="ws-select">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive (revoke access)</option>
+            </select>
+          </label>
+          <label class="ws-field" id="m-password-wrap">
+            <span>Initial Login Password <small>(optional for existing accounts)</small></span>
+            <input type="text" id="m-password" class="ws-input" minlength="6" placeholder="Min. 6 chars to create login">
+          </label>
+        </div>
+
+        <p class="ws-form-msg" id="member-form-msg" role="alert"></p>
+
+        <div class="ws-dialog-actions">
+          <button type="button" class="ws-btn ws-btn-danger" id="m-remove-btn" style="display:none;">Remove</button>
+          <button type="button" class="ws-btn ws-btn-ghost" id="m-reset-pw-btn" style="display:none;">Send Reset Email</button>
+          <div class="ws-dialog-spacer"></div>
+          <button type="button" class="ws-btn ws-btn-ghost" id="member-cancel-btn">Cancel</button>
+          <button type="submit" class="ws-btn ws-btn-primary" id="m-save-btn">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ADD / EDIT DEPARTMENT DIALOG -->
+  <dialog id="dept-dlg" class="ws-dialog" aria-labelledby="dept-dlg-heading">
+    <div class="ws-dialog-inner">
+      <div class="ws-dialog-head">
+        <h2 id="dept-dlg-heading">Add Department</h2>
+        <button type="button" class="ws-icon-close" id="dept-dlg-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="dept-form">
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Department Name</span>
+            <input type="text" id="d-name" class="ws-input" required placeholder="e.g. Sponsorships &amp; Finance">
+          </label>
+          <label class="ws-field">
+            <span>Short Label</span>
+            <input type="text" id="d-short" class="ws-input" required placeholder="e.g. Sponsors">
+          </label>
+          <label class="ws-field">
+            <span>Icon (Emoji)</span>
+            <input type="text" id="d-icon" class="ws-input" maxlength="4" value="🧩">
+          </label>
+          <label class="ws-field">
+            <span>Accent Color</span>
+            <input type="color" id="d-accent" class="ws-color-input" value="#e5152f">
+          </label>
+        </div>
+        <label class="ws-field">
+          <span>Description</span>
+          <textarea id="d-desc" class="ws-textarea" rows="3" placeholder="What does this department own?"></textarea>
+        </label>
+        <p class="ws-form-msg" id="dept-form-msg" role="alert"></p>
+        <div class="ws-dialog-actions">
+          <div class="ws-dialog-spacer"></div>
+          <button type="button" class="ws-btn ws-btn-ghost" id="dept-cancel-btn">Cancel</button>
+          <button type="submit" class="ws-btn ws-btn-primary" id="d-save-btn">Save Department</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- CREATE / EDIT TASK DIALOG -->
+  <dialog id="task-dlg" class="ws-dialog" aria-labelledby="task-dlg-heading">
+    <div class="ws-dialog-inner">
+      <div class="ws-dialog-head">
+        <h2 id="task-dlg-heading">Assign Task</h2>
+        <button type="button" class="ws-icon-close" id="task-dlg-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="task-form">
+        <label class="ws-field" style="margin-bottom:12px;">
+          <span>Task Title</span>
+          <input type="text" id="t-title" class="ws-input" required placeholder="e.g. Finalize sponsor pitch deck">
+        </label>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Department</span>
+            <select id="t-dept" class="ws-select"></select>
+          </label>
+          <label class="ws-field">
+            <span>Deadline</span>
+            <input type="date" id="t-due" class="ws-input">
+          </label>
+          <label class="ws-field">
+            <span>Priority</span>
+            <select id="t-priority" class="ws-select">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </label>
+          <label class="ws-field">
+            <span>Status</span>
+            <select id="t-status" class="ws-select">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="review">In Review</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="ws-field" style="margin-bottom:12px;">
+          <span>Instructions / Description</span>
+          <textarea id="t-desc" class="ws-textarea" rows="3" placeholder="What needs to be delivered?"></textarea>
+        </label>
+
+        <fieldset class="ws-fieldset" id="t-assignees-wrap">
+          <legend>Assign To</legend>
+          <div class="ws-checkbox-grid" id="t-assignees-grid"></div>
+        </fieldset>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Deliverable Link <small>(Drive, Canva, Doc, etc.)</small></span>
+            <input type="url" id="t-url" class="ws-input" placeholder="https://...">
+          </label>
+          <label class="ws-field">
+            <span>Progress Notes</span>
+            <input type="text" id="t-notes" class="ws-input" placeholder="Latest update or blocker">
+          </label>
+        </div>
+
+        <p class="ws-form-msg" id="task-form-msg" role="alert"></p>
+
+        <div class="ws-dialog-actions">
+          <button type="button" class="ws-btn ws-btn-danger" id="t-delete-btn" style="display:none;">Delete</button>
+          <div class="ws-dialog-spacer"></div>
+          <button type="button" class="ws-btn ws-btn-ghost" id="task-cancel-btn">Cancel</button>
+          <button type="submit" class="ws-btn ws-btn-primary" id="t-save-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- SCHEDULE / EDIT MEETING DIALOG -->
+  <dialog id="meeting-dlg" class="ws-dialog" aria-labelledby="meeting-dlg-heading">
+    <div class="ws-dialog-inner">
+      <div class="ws-dialog-head">
+        <h2 id="meeting-dlg-heading">Schedule Meeting</h2>
+        <button type="button" class="ws-icon-close" id="meeting-dlg-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="meeting-form">
+        <label class="ws-field" style="margin-bottom:12px;">
+          <span>Meeting Title</span>
+          <input type="text" id="mt-title" class="ws-input" required placeholder="e.g. Weekly Core Sync">
+        </label>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Date</span>
+            <input type="date" id="mt-date" class="ws-input" required>
+          </label>
+          <label class="ws-field">
+            <span>Start Time (IST)</span>
+            <input type="time" id="mt-time" class="ws-input" required value="18:00">
+          </label>
+          <label class="ws-field">
+            <span>Duration (minutes)</span>
+            <input type="number" id="mt-duration" class="ws-input" min="15" max="360" step="15" value="45">
+          </label>
+          <label class="ws-field">
+            <span>Audience</span>
+            <select id="mt-scope" class="ws-select"></select>
+          </label>
+        </div>
+
+        <fieldset class="ws-fieldset" id="mt-depts-wrap">
+          <legend>Departments</legend>
+          <div class="ws-checkbox-grid" id="mt-depts-grid"></div>
+        </fieldset>
+
+        <fieldset class="ws-fieldset" id="mt-members-wrap" style="display:none;">
+          <legend>Select Participants</legend>
+          <div class="ws-checkbox-grid" id="mt-members-grid"></div>
+        </fieldset>
+
+        <label class="ws-field" style="margin-bottom:12px;">
+          <span>Agenda / Notes</span>
+          <textarea id="mt-agenda" class="ws-textarea" rows="3" placeholder="Topics, goals, or preparation links"></textarea>
+        </label>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Meeting Status</span>
+            <select id="mt-status" class="ws-select">
+              <option value="scheduled">Scheduled</option>
+              <option value="live">Live Now</option>
+              <option value="ended">Ended</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label class="ws-field">
+            <span>On-Site Room ID</span>
+            <input type="text" id="mt-room" class="ws-input" readonly>
+          </label>
+        </div>
+
+        <p class="ws-form-msg" id="meeting-form-msg" role="alert"></p>
+
+        <div class="ws-dialog-actions">
+          <button type="button" class="ws-btn ws-btn-danger" id="mt-delete-btn" style="display:none;">Delete</button>
+          <div class="ws-dialog-spacer"></div>
+          <button type="button" class="ws-btn ws-btn-ghost" id="meeting-cancel-btn">Cancel</button>
+          <button type="submit" class="ws-btn ws-btn-primary" id="mt-save-btn">Save Meeting</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MEETING ATTENDANCE DIALOG -->
+  <dialog id="attendance-dlg" class="ws-dialog" aria-labelledby="attendance-dlg-heading">
+    <div class="ws-dialog-inner">
+      <div class="ws-dialog-head">
+        <h2 id="attendance-dlg-heading">Meeting Attendance</h2>
+        <button type="button" class="ws-icon-close" id="attendance-dlg-close" aria-label="Close modal">✕</button>
+      </div>
+      <p id="attendance-meta" class="ws-member-sub" style="margin:0 0 12px;"></p>
+      <div id="attendance-list" class="ws-attendance-list"></div>
+      <div class="ws-dialog-actions" style="margin-top:14px;">
+        <button type="button" class="ws-btn ws-btn-ghost" id="attendance-export-btn">Export CSV</button>
+        <div class="ws-dialog-spacer"></div>
+        <button type="button" class="ws-btn ws-btn-primary" id="attendance-done-btn">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PR OUTREACH LEAD DIALOG -->
+  <dialog id="pr-lead-dlg" class="ws-dialog" aria-labelledby="pr-lead-heading">
+    <div class="ws-dialog-inner">
+      <div class="ws-dialog-head">
+        <h2 id="pr-lead-heading">Add Outreach Lead</h2>
+        <button type="button" class="ws-icon-close" id="pr-lead-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="pr-lead-form">
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Organization / Name</span>
+            <input type="text" id="pl-org" class="ws-input" required placeholder="e.g. DPS R.K. Puram / Brand X">
+          </label>
+          <label class="ws-field">
+            <span>Category</span>
+            <select id="pl-cat" class="ws-select">
+              <option value="school">School / College</option>
+              <option value="sponsor">Sponsor / Brand</option>
+              <option value="media">Media Partner</option>
+              <option value="speaker">Speaker / Guest</option>
+              <option value="delegation">Delegation</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="ws-field">
+            <span>Stage</span>
+            <select id="pl-stage" class="ws-select">
+              <option value="lead">Lead</option>
+              <option value="contacted">Contacted</option>
+              <option value="followup">Follow-up</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="declined">Declined</option>
+            </select>
+          </label>
+          <label class="ws-field">
+            <span>Priority</span>
+            <select id="pl-priority" class="ws-select">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Contact Person</span>
+            <input type="text" id="pl-contact-name" class="ws-input" placeholder="e.g. Ms. Sharma">
+          </label>
+          <label class="ws-field">
+            <span>Contact Email</span>
+            <input type="email" id="pl-contact-email" class="ws-input" placeholder="contact@org.com">
+          </label>
+          <label class="ws-field">
+            <span>Contact Phone</span>
+            <input type="text" id="pl-contact-phone" class="ws-input" placeholder="+91 98xxxxxxxx">
+          </label>
+          <label class="ws-field">
+            <span>Follow-up Date</span>
+            <input type="date" id="pl-followup" class="ws-input">
+          </label>
+        </div>
+
+        <div class="ws-form-grid">
+          <label class="ws-field">
+            <span>Assign To</span>
+            <select id="pl-assignee" class="ws-select"></select>
+          </label>
+          <label class="ws-field">
+            <span>Est. Value / Delegation Size</span>
+            <input type="text" id="pl-value" class="ws-input" placeholder="e.g. 25 delegates / ₹50,000">
+          </label>
+        </div>
+
+        <label class="ws-field" style="margin-bottom:10px;">
+          <span>Notes / Call Summary</span>
+          <textarea id="pl-notes" class="ws-textarea" rows="3" placeholder="Last call outcome, next step, pitch link..."></textarea>
+        </label>
+
+        <p class="ws-form-msg" id="pr-lead-msg" role="alert"></p>
+
+        <div class="ws-dialog-actions">
+          <button type="button" class="ws-btn ws-btn-danger" id="pl-delete-btn" style="display:none;">Delete</button>
+          <div class="ws-dialog-spacer"></div>
+          <button type="button" class="ws-btn ws-btn-ghost" id="pr-lead-cancel">Cancel</button>
+          <button type="submit" class="ws-btn ws-btn-primary" id="pl-save-btn">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="../js/workspace.js?v=20270102b"></script>
+</body>
+</html>

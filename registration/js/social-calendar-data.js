@@ -32,6 +32,10 @@ export const ROLE_LABELS = {
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export const FALLBACK_ADMIN_EMAIL = 'dhamindhankher2010@gmail.com';
+export const FALLBACK_ADMIN_EMAILS = [
+  'dhamindhankher2010@gmail.com',
+  'typicallyrakshit@gmail.com'
+];
 
 const HOLIDAY_2026_RAW =
   '12-01 World AIDS Day|12-04 Indian Navy Day|12-10 Human Rights Day|12-22 National Mathematics Day|12-25 Christmas*|12-31 New Year’s Eve*';
@@ -113,7 +117,7 @@ export function normalizeTeamConfig(raw) {
  * Founder, SM Dept. Head, and Admin get full edit & assignment privileges.
  * Social Media team members get view access + status/note updates on their own assigned items.
  */
-export function resolveSocialAccess(email, socialDoc, adminDoc, fallbackAdmin = FALLBACK_ADMIN_EMAIL) {
+export function resolveSocialAccess(email, socialDoc, adminDoc, fallbackAdmin = FALLBACK_ADMIN_EMAILS) {
   const cleanEmail = normalizeEmail(email);
   const denied = {
     authorized: false,
@@ -128,7 +132,9 @@ export function resolveSocialAccess(email, socialDoc, adminDoc, fallbackAdmin = 
 
   const config = normalizeTeamConfig(socialDoc);
   const adminEmails = normalizeEmailList(adminDoc?.emails);
-  const fallback = normalizeEmail(fallbackAdmin);
+  const fallbackList = Array.isArray(fallbackAdmin)
+    ? normalizeEmailList(fallbackAdmin)
+    : normalizeEmailList([fallbackAdmin]);
   const memberRecord = config.members.find((m) => m.email === cleanEmail);
   const displayName = memberRecord?.name || '';
 
@@ -156,7 +162,7 @@ export function resolveSocialAccess(email, socialDoc, adminDoc, fallbackAdmin = 
     };
   }
 
-  if (adminEmails.includes(cleanEmail) || (fallback && cleanEmail === fallback)) {
+  if (adminEmails.includes(cleanEmail) || fallbackList.includes(cleanEmail)) {
     return {
       authorized: true,
       role: 'admin',

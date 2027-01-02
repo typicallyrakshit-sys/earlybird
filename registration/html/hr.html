@@ -55,7 +55,8 @@
                         <h1>NYDC 2026 <span>HR Panel</span></h1>
                         <p class="card-subtitle">Manage team event members <span id="role-badge" style="margin-left:8px; font-size:0.65rem; padding:2px 8px; border-radius:4px; text-transform:uppercase; font-weight:700;"></span></p>
                     </div>
-                    <div style="display:flex; gap:12px;">
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <a href="workspace.html" style="text-decoration:none; background:rgba(34,197,94,0.16); border:1px solid #22c55e; color:#fff; padding:10px 20px; border-radius:8px; font-family:var(--font-body); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em;">Workspace</a>
                         <a href="admin.html" id="admin-switch-btn" style="display:none; text-decoration:none; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); color:#fff; padding:10px 20px; border-radius:8px; font-family:var(--font-body); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em;">Admin Panel</a>
                         <a href="food.html" style="text-decoration:none; background:rgba(245,158,11,0.15); border:1px solid #d97706; color:#fff; padding:10px 20px; border-radius:8px; font-family:var(--font-body); font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em;">Food Portal</a>
                         <button class="logout-btn-header" id="hr-logout">Exit Session</button>
@@ -223,59 +224,114 @@
             });
         });
 
+        function normalizeEmail(e) {
+            return String(e || '').trim().toLowerCase();
+        }
+
+        function listHasEmail(list, cleanEmail) {
+            return Array.isArray(list) && list.some(item => normalizeEmail(item) === cleanEmail);
+        }
+
         async function checkAccess(email) {
+            const cleanEmail = normalizeEmail(email);
+            if (!cleanEmail) return { authorized: false, role: null };
+
+            // Fallback for primary admins
+            if (cleanEmail === "dhamindhankher2010@gmail.com" || cleanEmail === "typicallyrakshit@gmail.com") {
+                return { authorized: true, role: 'admin' };
+            }
+
+            // 1. Check Admin access (Admins can access everything)
             try {
-                // 1. Check Admin access (Admins can access everything)
                 const adminSnap = await getDoc(doc(db, 'settings', 'admins'));
-                if (adminSnap.exists() && adminSnap.data().emails?.includes(email)) {
+                if (adminSnap.exists() && listHasEmail(adminSnap.data().emails, cleanEmail)) {
                     return { authorized: true, role: 'admin' };
                 }
+            } catch (e) {
+                console.warn("Could not read settings/admins:", e);
+            }
 
-                // 2. Check HR access
+            // 2. Check legacy HR access doc
+            try {
                 const hrSnap = await getDoc(doc(db, 'settings', 'hr'));
-                if (hrSnap.exists() && hrSnap.data().emails?.includes(email)) {
+                if (hrSnap.exists() && listHasEmail(hrSnap.data().emails, cleanEmail)) {
                     return { authorized: true, role: 'hr' };
                 }
-
-                // Fallback for primary admin
-                if (email === "dhamindhankher2010@gmail.com") return { authorized: true, role: 'admin' };
-            } catch(e) {
-                console.error("Access check error:", e);
+            } catch (e) {
+                console.warn("Could not read settings/hr:", e);
             }
+
+            // 3. Bridge Unified Workspace roster (Founders/Admins/Core & HR dept members)
+            try {
+                const wsSnap = await getDoc(doc(db, 'settings', 'workspace'));
+                if (wsSnap.exists()) {
+                    const ws = wsSnap.data() || {};
+                    if (listHasEmail(ws.founderEmails, cleanEmail)) return { authorized: true, role: 'admin' };
+                    if (listHasEmail(ws.coreEmails, cleanEmail)) return { authorized: true, role: 'hr' };
+                    const members = Array.isArray(ws.members) ? ws.members : [];
+                    const m = members.find(x => normalizeEmail(x?.email) === cleanEmail);
+                    if (m && String(m.status || 'active').toLowerCase() !== 'inactive') {
+                        if (m.role === 'founder' || m.role === 'admin') return { authorized: true, role: 'admin' };
+                        const depts = Array.isArray(m.deptIds) ? m.deptIds.map(d => String(d).toLowerCase()) : [];
+                        if (m.role === 'core' || depts.includes('hr')) return { authorized: true, role: 'hr' };
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not read settings/workspace:", e);
+            }
+
             return { authorized: false, role: null };
         }
 
         // ─── AUTH LOGIC ───
         onAuthStateChanged(auth, async (user) => {
             if (user) {
+                const loadingText = document.getElementById('loading-text');
+                if (loadingText) loadingText.textContent = "Synchronizing records...";
                 showView('loading');
-                const access = await checkAccess(user.email);
-                if (access.authorized) {
-                    window._userRole = access.role;
-                    await fetchData();
-                    showView('dashboard');
-                    renderRoleUI(access.role);
-                } else {
-                    alert("Access Denied: You do not have HR permissions.");
-                    signOut(auth);
+                try {
+                    const access = await checkAccess(user.email);
+                    if (access.authorized) {
+                        window._userRole = access.role;
+                        await fetchData();
+                        showView('dashboard');
+                        renderRoleUI(access.role);
+                    } else {
+                        alert("Access Denied: You do not have HR permissions.");
+                        await signOut(auth);
+                        showView('login');
+                    }
+                } catch (e) {
+                    console.error("HR panel load error:", e);
+                    showView('login');
+                    const err = document.getElementById('login-error');
+                    if (err) err.textContent = "Could not load HR data: " + (e?.message || "Unknown error");
                 }
             } else {
                 showView('login');
             }
         });
 
+        async function getCollectionDocsSafe(collectionName) {
+            try {
+                const q = query(collection(db, collectionName), orderBy('registeredAt', 'desc'));
+                return await getDocs(q);
+            } catch (err) {
+                console.warn(`orderBy('registeredAt') failed for ${collectionName}, retrying unordered:`, err);
+                return await getDocs(collection(db, collectionName));
+            }
+        }
+
         // ─── FETCH DATA ───
         async function fetchData() {
             // Fetch Institutional (Edition 2)
-            const qInst = query(collection(db, "institutional_registrations_edition2"), orderBy('registeredAt', 'desc'));
-            const snapInst = await getDocs(qInst);
+            const snapInst = await getCollectionDocsSafe("institutional_registrations_edition2");
             instData = [];
             snapInst.forEach(d => instData.push({ id: d.id, ...d.data() }));
             renderInstitutions();
 
             // Fetch Individual (Edition 2)
-            const qIndiv = query(collection(db, "registrations_edition2"), orderBy('registeredAt', 'desc'));
-            const snapIndiv = await getDocs(qIndiv);
+            const snapIndiv = await getCollectionDocsSafe("registrations_edition2");
             indivData = [];
             snapIndiv.forEach(d => indivData.push({ id: d.id, ...d.data() }));
             renderIndividual();

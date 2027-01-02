@@ -42,13 +42,17 @@ function getCollectionNames() {
 }
 
 // ─── Admin Access ───
-const FALLBACK_ADMIN = "dhamindhankher2010@gmail.com";
+const FALLBACK_ADMINS = ["dhamindhankher2010@gmail.com", "typicallyrakshit@gmail.com"];
 async function isUserAdmin(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (FALLBACK_ADMINS.includes(clean)) return true;
   try {
     const snap = await getDoc(doc(db, 'settings', 'admins'));
-    if (snap.exists() && snap.data().emails) return snap.data().emails.includes(email);
+    if (snap.exists() && Array.isArray(snap.data().emails)) {
+      return snap.data().emails.some((e) => String(e || "").trim().toLowerCase() === clean);
+    }
   } catch(e) { console.error("Admin check err:", e); }
-  return email === FALLBACK_ADMIN;
+  return false;
 }
 
 // ─── Auth State ───

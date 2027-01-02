@@ -1,6 +1,6 @@
 // Firebase configuration & Common Utilities
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
-import { getFirestore } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import { getFirestore, initializeFirestore } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 
 const firebaseConfig = {
@@ -24,7 +24,13 @@ if (getApps().length === 0) {
 }
 
 export { app };
-export const db = getFirestore(app);
+let dbInstance;
+try {
+  dbInstance = initializeFirestore(app, { experimentalForceLongPolling: true });
+} catch (_) {
+  dbInstance = getFirestore(app);
+}
+export const db = dbInstance;
 export const auth = getAuth(app);
 
 // ─── Collection Names (Edition 2) ───
