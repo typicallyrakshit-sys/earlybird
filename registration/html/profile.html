@@ -170,15 +170,13 @@
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 // Check if admin dynamically
-                let isAdmin = false;
+                const cleanUserEmail = String(user.email || "").trim().toLowerCase();
+                let isAdmin = cleanUserEmail === "dhamindhankher2010@gmail.com" || cleanUserEmail === "typicallyrakshit@gmail.com";
                 try {
                     const adminRef = doc(db, 'settings', 'admins');
                     const adminSnap = await getDoc(adminRef);
-                    if (adminSnap.exists() && adminSnap.data().emails) {
-                        isAdmin = adminSnap.data().emails.includes(user.email);
-                    } else {
-                        // Fallback if document doesn't exist yet
-                        isAdmin = user.email === "dhamindhankher2010@gmail.com";
+                    if (!isAdmin && adminSnap.exists() && Array.isArray(adminSnap.data().emails)) {
+                        isAdmin = adminSnap.data().emails.some((e) => String(e || "").trim().toLowerCase() === cleanUserEmail);
                     }
                 } catch (e) {
                     console.error("Admin check failed", e);

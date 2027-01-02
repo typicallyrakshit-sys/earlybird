@@ -56,22 +56,22 @@ const TEAM_LIMITS = {
 let expandedEventSections = new Set(['all']); // Keep track of open event accordions
 
 // ─── Authorization Access Check ───
-const FALLBACK_ADMIN = "dhamindhankher2010@gmail.com";
+const FALLBACK_ADMINS = ["dhamindhankher2010@gmail.com", "typicallyrakshit@gmail.com"];
 async function checkUserAccess(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (FALLBACK_ADMINS.includes(clean)) {
+    return { authorized: true, role: 'admin' };
+  }
   try {
     // 1. Check Admin
     const adminSnap = await getDoc(doc(db, 'settings', 'admins'));
-    if (adminSnap.exists() && adminSnap.data().emails?.includes(email)) {
+    if (adminSnap.exists() && Array.isArray(adminSnap.data().emails) && adminSnap.data().emails.some((e) => String(e || "").trim().toLowerCase() === clean)) {
       return { authorized: true, role: 'admin' };
     }
     // 2. Check HR
     const hrSnap = await getDoc(doc(db, 'settings', 'hr'));
-    if (hrSnap.exists() && hrSnap.data().emails?.includes(email)) {
+    if (hrSnap.exists() && Array.isArray(hrSnap.data().emails) && hrSnap.data().emails.some((e) => String(e || "").trim().toLowerCase() === clean)) {
       return { authorized: true, role: 'hr' };
-    }
-    // Fallback
-    if (email === FALLBACK_ADMIN) {
-      return { authorized: true, role: 'admin' };
     }
   } catch (e) {
     console.error("Access check err:", e);
